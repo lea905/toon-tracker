@@ -45,9 +45,9 @@ export const MovieMeta = ({ movie }) => {
     );
 };
 
-const MovieCard = ({ movie, isSeen, isSkipped, position, onToggleSeen, onToggleSkipped, onOpen }) => {
+const MovieCard = ({ movie, isSeen, isSkipped, isNever, position, onToggleSeen, onToggleSkipped, onOpen }) => {
     return (
-        <div className={`movie-card ${isSeen ? 'seen' : ''} ${isSkipped ? 'skipped' : ''} ${movie.upcoming ? 'upcoming' : ''}`} {...openProps(movie, onOpen)}>
+        <div className={`movie-card ${isSeen ? 'seen' : ''} ${isSkipped ? 'skipped' : ''} ${isNever ? 'never' : ''} ${movie.upcoming ? 'upcoming' : ''}`} {...openProps(movie, onOpen)}>
             <div className="card-image-container">
                 {movie.poster ? (
                     <img src={movie.poster} alt={movie.title} loading="lazy" />
@@ -68,11 +68,12 @@ const MovieCard = ({ movie, isSeen, isSkipped, position, onToggleSeen, onToggleS
                 ) : (
                     <div className="card-actions">
                         <SeenButton movie={movie} isSeen={isSeen} onToggleSeen={onToggleSeen} />
-                        {!isSeen && <SkipButton movie={movie} isSkipped={isSkipped} onToggleSkipped={onToggleSkipped} />}
+                        {!isSeen && !isNever && <SkipButton movie={movie} isSkipped={isSkipped} onToggleSkipped={onToggleSkipped} />}
                     </div>
                 )}
                 {isSeen && !movie.upcoming && <div className="seen-ribbon">Vu</div>}
                 {isSkipped && !movie.upcoming && <div className="seen-ribbon skipped-ribbon">Passé</div>}
+                {isNever && !movie.upcoming && <div className="seen-ribbon never-ribbon">Pas pour moi</div>}
             </div>
 
             <div className="card-content">

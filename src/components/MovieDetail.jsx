@@ -20,7 +20,7 @@ const formatRuntime = (minutes) => {
     return h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`;
 };
 
-const MovieDetail = ({ movie, isSeen, isSkipped, onToggleSeen, onToggleSkipped, onShowSaga, onClose }) => {
+const MovieDetail = ({ movie, isSeen, isSkipped, isNever, onToggleSeen, onToggleSkipped, onToggleNever, onShowSaga, onClose }) => {
     const [details, setDetails] = useState(undefined);
 
     useEffect(() => {
@@ -93,16 +93,26 @@ const MovieDetail = ({ movie, isSeen, isSkipped, onToggleSeen, onToggleSkipped, 
                         ) : (
                             <label className="detail-seen">
                                 <SeenButton movie={movie} isSeen={isSeen} onToggleSeen={onToggleSeen} />
-                                <span>{isSeen ? 'Vu' : isSkipped ? 'Passé' : 'Pas encore vu'}</span>
+                                <span>{isSeen ? 'Vu' : isSkipped ? 'Passé' : isNever ? 'Pas pour moi' : 'Pas encore vu'}</span>
                             </label>
                         )}
-                        {!movie.upcoming && !isSeen && (
+                        {!movie.upcoming && !isSeen && !isNever && (
                             <button
                                 className="header-btn detail-skip"
                                 onClick={() => onToggleSkipped(movie.id)}
                                 aria-pressed={isSkipped}
                             >
                                 {isSkipped ? '↩ Remettre à voir' : '⏭ Passer'}
+                            </button>
+                        )}
+                        {!movie.upcoming && !isSeen && !isSkipped && (
+                            <button
+                                className="header-btn detail-never"
+                                onClick={() => onToggleNever(movie.id)}
+                                aria-pressed={isNever}
+                                title={isNever ? undefined : "Je ne veux pas le regarder : il n'apparaîtra plus dans « À voir »"}
+                            >
+                                {isNever ? '↩ Remettre à voir' : '🚫 Pas pour moi'}
                             </button>
                         )}
                         {details?.trailer && (

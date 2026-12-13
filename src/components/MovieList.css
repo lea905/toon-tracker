@@ -96,11 +96,30 @@
     filter: grayscale(0.7) brightness(0.6);
 }
 
+.movie-row.never .row-thumb {
+    filter: grayscale(1) brightness(0.4);
+}
+
+.movie-row.never .row-title {
+    text-decoration: line-through;
+}
+
+.row-never {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--color-never);
+    padding: 3px 8px;
+    border-radius: 4px;
+}
+
 .movie-row.skipped .row-thumb {
     filter: grayscale(0.9) brightness(0.55);
 }
 
 .movie-row.skipped .row-title,
+.movie-row.never .row-title,
 .movie-row.seen .row-title {
     color: var(--color-text-secondary);
 }

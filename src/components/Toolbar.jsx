@@ -7,6 +7,7 @@ const STATUSES = [
     { value: 'unseen', label: 'À voir' },
     { value: 'seen', label: 'Vus' },
     { value: 'skipped', label: 'Passés' },
+    { value: 'never', label: 'Pas pour moi' },
     { value: 'upcoming', label: 'Bientôt' },
     { value: 'all', label: 'Tous' },
 ];

@@ -51,7 +51,7 @@ export function parseProgress(text, validIds) {
 
   const seen = {};
   for (const [id, value] of Object.entries(data.seen)) {
-    const movieId = id.startsWith('s') ? id.slice(1) : id; // « s<id> » : film passé
+    const movieId = id.replace(/^[sx]/, ''); // « s<id> » : film passé, « x<id> » : pas pour moi
     if (validIds.has(movieId) && value === true) seen[id] = true;
   }
   return seen;

@@ -9,8 +9,8 @@ const BATCH = 60;
 
 // Ligne de l'affichage compact.
 // memo : quand on coche un film, seule sa ligne est redessinée, pas les 700 autres.
-const MovieRow = memo(({ movie, isSeen, isSkipped, position, onToggleSeen, onToggleSkipped, onOpen }) => (
-    <li className={`movie-row ${isSeen ? 'seen' : ''} ${isSkipped ? 'skipped' : ''} ${movie.upcoming ? 'upcoming' : ''}`} {...openProps(movie, onOpen)}>
+const MovieRow = memo(({ movie, isSeen, isSkipped, isNever, position, onToggleSeen, onToggleSkipped, onOpen }) => (
+    <li className={`movie-row ${isSeen ? 'seen' : ''} ${isSkipped ? 'skipped' : ''} ${isNever ? 'never' : ''} ${movie.upcoming ? 'upcoming' : ''}`} {...openProps(movie, onOpen)}>
         {position && <span className="row-position">#{position}</span>}
         {movie.poster ? (
             <img className="row-thumb" src={movie.poster} alt="" loading="lazy" />
@@ -29,7 +29,8 @@ const MovieRow = memo(({ movie, isSeen, isSkipped, position, onToggleSeen, onTog
                 <span className="row-countdown">{releaseCountdown(movie)}</span>
             ) : (
                 <>
-                    {!isSeen && <SkipButton movie={movie} isSkipped={isSkipped} onToggleSkipped={onToggleSkipped} />}
+                    {isNever && <span className="row-never">Pas pour moi</span>}
+                    {!isSeen && !isNever && <SkipButton movie={movie} isSkipped={isSkipped} onToggleSkipped={onToggleSkipped} />}
                     <SeenButton movie={movie} isSeen={isSeen} onToggleSeen={onToggleSeen} />
                 </>
             )}
@@ -77,6 +78,7 @@ const MovieList = ({ movies, seenState, positions, view, onToggleSeen, onToggleS
             movie={movie}
             isSeen={!!seenState[movie.id]}
             isSkipped={!!seenState[`s${movie.id}`]}
+            isNever={!!seenState[`x${movie.id}`]}
             position={positions?.get(movie.id)}
             onToggleSeen={onToggleSeen}
             onToggleSkipped={onToggleSkipped}

@@ -7,7 +7,7 @@ const pickOne = (choices) => choices[Math.floor(Math.random() * choices.length)]
 
 // Tire au sort un film pas encore vu parmi `pool` (les films affichés avec les filtres en cours).
 // Un film marqué « Je l'ai vu » est retiré de la liste : il ne peut plus ressortir.
-const RandomPicker = ({ pool, filtered, onMarkSeen, onSkip, onClose }) => {
+const RandomPicker = ({ pool, filtered, onMarkSeen, onSkip, onNever, onClose }) => {
     const [remaining, setRemaining] = useState(pool);
     const [movie, setMovie] = useState(() => pickOne(pool));
     const [drawnFrom, setDrawnFrom] = useState(pool.length);
@@ -28,9 +28,9 @@ const RandomPicker = ({ pool, filtered, onMarkSeen, onSkip, onClose }) => {
         setMarked(true);
     };
 
-    // Passer : le film ne ressortira plus, on en tire directement un autre.
-    const skip = () => {
-        onSkip(movie.id);
+    // Passer ou « Pas pour moi » : le film ne ressortira plus, on en tire directement un autre.
+    const skip = (mark) => {
+        mark(movie.id);
         setRemaining(others);
         setMovie(pickOne(others));
         setDrawnFrom(others.length);
@@ -61,8 +61,13 @@ const RandomPicker = ({ pool, filtered, onMarkSeen, onSkip, onClose }) => {
                                 {marked ? 'Marqué comme vu ✓' : "Je l'ai vu"}
                             </button>
                             {!marked && (
-                                <button className="header-btn" onClick={skip} title="Pas pour le moment : il n'apparaîtra plus dans « À voir »">
+                                <button className="header-btn" onClick={() => skip(onSkip)} title="Pas pour le moment : il n'apparaîtra plus dans « À voir »">
                                     ⏭ Passer
+                                </button>
+                            )}
+                            {!marked && (
+                                <button className="header-btn" onClick={() => skip(onNever)} title="Je ne veux pas le regarder">
+                                    🚫 Pas pour moi
                                 </button>
                             )}
                         </div>

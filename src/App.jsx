@@ -36,12 +36,22 @@ const SORTERS = {
   'title': (a, b) => a.title.localeCompare(b.title, 'fr'),
 };
 
-// Clé des films « passés » dans seenState : « s<id> » à côté de « <id> » pour les vus.
-// Un même objet garde les deux, ce qui permet de les synchroniser ensemble.
+// Un même objet garde tous les statuts, ce qui permet de les synchroniser ensemble :
+// « <id> » pour un film vu, « s<id> » pour un film passé, « x<id> » pour « pas pour moi ».
 const skipKey = (id) => `s${id}`;
+const neverKey = (id) => `x${id}`;
+const markKeys = (id) => [String(id), skipKey(id), neverKey(id)];
+
+// Met le film dans un seul statut (la clé donnée), ou l'en retire s'il y était déjà.
+const toggleMark = (prev, id, key) => {
+  const next = { ...prev };
+  const wasOn = next[key];
+  for (const k of markKeys(id)) delete next[k];
+  if (!wasOn) next[key] = true;
+  return next;
+};
 
 function App() {
-  // { "<id>": true } pour un film vu, { "s<id>": true } pour un film passé.
   const [seenState, setSeenState] = useState(() => loadObject('disney-seen'));
 
   const [search, setSearch] = useState('');
@@ -74,28 +84,15 @@ function App() {
   // useCallback : la fonction reste la même d'un rendu à l'autre, ce qui permet aux cartes
   // de ne pas être redessinées inutilement.
   const handleToggleSeen = useCallback((id) => {
-    setSeenState(prev => {
-      const next = { ...prev };
-      if (next[id]) delete next[id];
-      else {
-        next[id] = true;
-        delete next[skipKey(id)];
-      }
-      return next;
-    });
+    setSeenState(prev => toggleMark(prev, id, String(id)));
   }, []);
 
   const handleToggleSkipped = useCallback((id) => {
-    setSeenState(prev => {
-      const next = { ...prev };
-      const key = skipKey(id);
-      if (next[key]) delete next[key];
-      else {
-        next[key] = true;
-        delete next[id];
-      }
-      return next;
-    });
+    setSeenState(prev => toggleMark(prev, id, skipKey(id)));
+  }, []);
+
+  const handleToggleNever = useCallback((id) => {
+    setSeenState(prev => toggleMark(prev, id, neverKey(id)));
   }, []);
 
   const handleCollection = (value) => {
@@ -105,11 +102,7 @@ function App() {
   };
 
   const handleMarkSeen = (id) => {
-    setSeenState(prev => {
-      const next = { ...prev, [id]: true };
-      delete next[skipKey(id)];
-      return next;
-    });
+    setSeenState(prev => (prev[id] ? prev : toggleMark(prev, id, String(id))));
   };
 
   const closeStats = useCallback(() => setShowStats(false), []);
@@ -129,7 +122,7 @@ function App() {
     if (!file) return;
     try {
       const imported = parseProgress(await file.text(), validIds);
-      const count = Object.keys(imported).filter(id => !id.startsWith('s')).length;
+      const count = Object.keys(imported).filter(id => /^\d/.test(id)).length;
       const ok = window.confirm(
         `Importer ${count} film(s) vu(s) ?\n` +
         'Ta progression actuelle sur cet appareil sera remplacée.'
@@ -179,9 +172,11 @@ function App() {
       if (!matchesCategory(movie, category)) return false;
       if (decade !== 'all' && movie.decade !== Number(decade)) return false;
       const skipped = seenState[skipKey(movie.id)];
-      if (status === 'unseen' && (seenState[movie.id] || skipped || movie.upcoming)) return false;
+      const never = seenState[neverKey(movie.id)];
+      if (status === 'unseen' && (seenState[movie.id] || skipped || never || movie.upcoming)) return false;
       if (status === 'seen' && !seenState[movie.id]) return false;
       if (status === 'skipped' && !skipped) return false;
+      if (status === 'never' && !never) return false;
       if (status === 'upcoming' && !movie.upcoming) return false;
       return true;
     });
@@ -215,7 +210,7 @@ function App() {
             </button>
             <button
               className="header-btn"
-              onClick={() => setRandomPool(displayedMovies.filter(m => !seenState[m.id] && !seenState[skipKey(m.id)] && !m.upcoming))}
+              onClick={() => setRandomPool(displayedMovies.filter(m => !m.upcoming && markKeys(m.id).every(k => !seenState[k])))}
               title="Tirer au sort un film pas encore vu"
             >
               🎲 Au hasard
@@ -283,8 +278,10 @@ function App() {
           movie={detailMovie}
           isSeen={!!seenState[detailMovie.id]}
           isSkipped={!!seenState[skipKey(detailMovie.id)]}
+          isNever={!!seenState[neverKey(detailMovie.id)]}
           onToggleSeen={handleToggleSeen}
           onToggleSkipped={handleToggleSkipped}
+          onToggleNever={handleToggleNever}
           onShowSaga={(value) => {
             setDetailMovie(null);
             setSearch('');
@@ -301,9 +298,10 @@ function App() {
       {randomPool && (
         <RandomPicker
           pool={randomPool}
-          filtered={Boolean(search) || category !== 'all' || collection !== 'all' || decade !== 'all' || status === 'seen' || status === 'skipped' || status === 'upcoming'}
+          filtered={Boolean(search) || category !== 'all' || collection !== 'all' || decade !== 'all' || status === 'seen' || status === 'skipped' || status === 'never' || status === 'upcoming'}
           onMarkSeen={handleMarkSeen}
           onSkip={handleToggleSkipped}
+          onNever={handleToggleNever}
           onClose={closeRandom}
         />
       )}

@@ -165,6 +165,19 @@
     background: var(--color-skipped);
 }
 
+.movie-card.never img {
+    filter: grayscale(1) brightness(0.4);
+}
+
+.movie-card.never .card-content h3 {
+    color: var(--color-text-secondary);
+    text-decoration: line-through;
+}
+
+.seen-ribbon.never-ribbon {
+    background: var(--color-never);
+}
+
 .seen-toggle {
     flex-shrink: 0;
     background: rgba(0, 0, 0, 0.55);
