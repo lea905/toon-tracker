@@ -23,7 +23,6 @@ const movies = moviesData.map(movie => ({
   searchKey: normalize(movie.title),
   upcoming: isUpcoming(movie),
 }));
-const releasedCount = movies.filter(movie => !movie.upcoming).length;
 const validIds = new Set(movies.map(movie => String(movie.id)));
 const decades = [...new Set(movies.map(movie => movie.decade))].sort((a, b) => a - b);
 
@@ -136,7 +135,10 @@ function App() {
     }
   };
 
-  const seenCount = movies.filter(movie => seenState[movie.id] && !movie.upcoming).length;
+  // Les films « Pas pour moi » ne comptent pas dans le total, comme ceux pas encore sortis.
+  const counted = movies.filter(movie => !movie.upcoming && !seenState[neverKey(movie.id)]);
+  const releasedCount = counted.length;
+  const seenCount = counted.filter(movie => seenState[movie.id]).length;
 
   const badges = useMemo(() => computeBadges(movies, seenState), [seenState]);
   const unlockedRef = useRef(null);

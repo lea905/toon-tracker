@@ -1,5 +1,6 @@
 // Badges à débloquer. Chaque badge calcule sa progression [fait, objectif]
-// à partir des films déjà sortis et des films vus.
+// à partir des films déjà sortis et des films vus. Les films « Pas pour moi » (clé « x<id> »)
+// sont mis de côté comme s'ils n'étaient pas sortis : ils ne bloquent aucun badge.
 import { CATEGORIES } from './categories';
 import { CLASSIQUES, SAGAS, STUDIOS, PIXAR_FEATURES } from './collections';
 
@@ -81,7 +82,7 @@ export const BADGES = [
 
 // Calcule l'état de tous les badges.
 export function computeBadges(movies, seen) {
-  const releasedMovies = movies.filter(m => !m.upcoming);
+  const releasedMovies = movies.filter(m => !m.upcoming && !seen[`x${m.id}`]);
   const ctx = {
     seen,
     releasedMovies,

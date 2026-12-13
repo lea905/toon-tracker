@@ -41,13 +41,14 @@ const listStats = (ids, releasedIds, seenState) => {
 const StatsPanel = ({ movies, seenState, badges, onOpenBadges, onClose }) => {
     const [sharing, setSharing] = useState(false);
 
-    // Les films pas encore sortis ne comptent pas.
-    const released = movies.filter(movie => !movie.upcoming);
+    // Les films pas encore sortis et ceux « Pas pour moi » ne comptent pas.
+    const released = movies.filter(movie => !movie.upcoming && !seenState[`x${movie.id}`]);
     const releasedIds = new Set(released.map(movie => movie.id));
     const seenTotal = released.filter(movie => seenState[movie.id]).length;
     const byCategory = countBy(released, seenState, m => m.category);
     const byDecade = countBy(released, seenState, m => m.decade);
-    const upcomingCount = movies.length - released.length;
+    const upcomingCount = movies.filter(movie => movie.upcoming).length;
+    const neverCount = movies.filter(movie => !movie.upcoming && seenState[`x${movie.id}`]).length;
     const classiques = listStats(CLASSIQUES, releasedIds, seenState);
     const sagas = SAGAS
         .map(saga => ({ ...saga, ...listStats(saga.release, releasedIds, seenState) }))
@@ -76,6 +77,7 @@ const StatsPanel = ({ movies, seenState, badges, onOpenBadges, onClose }) => {
                 <div className="stats-hero-text">
                     {seenTotal} films vus sur {released.length} sortis
                     {upcomingCount > 0 && <><br />{upcomingCount} films à venir</>}
+                    {neverCount > 0 && <><br />{neverCount} film{neverCount > 1 ? 's' : ''} « Pas pour moi » non compté{neverCount > 1 ? 's' : ''}</>}
                 </div>
                 <button className="primary-btn stats-share-btn" onClick={() => setSharing(true)}>
                     Partager
