@@ -93,10 +93,76 @@
     text-transform: uppercase;
 }
 
-.card-image-container .seen-toggle {
+.card-actions {
     position: absolute;
     top: 8px;
     right: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Bouton « Passer » : plus discret que « Vu » */
+.skip-toggle {
+    flex-shrink: 0;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1.5px solid rgba(255, 255, 255, 0.5);
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(4px);
+    transition: background 0.2s, border-color 0.2s, transform 0.15s, opacity 0.2s;
+}
+
+.skip-toggle svg {
+    width: 14px;
+    height: 14px;
+}
+
+.skip-toggle:hover {
+    background: rgba(0, 0, 0, 0.8);
+    transform: scale(1.08);
+}
+
+.skip-toggle:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.skip-toggle[aria-pressed="true"] {
+    background: var(--color-skipped);
+    border-color: var(--color-skipped);
+    color: #fff;
+}
+
+/* Sur ordinateur, « Passer » n'apparaît qu'au survol de la carte. */
+@media (hover: hover) {
+    .movie-card:not(.skipped) .skip-toggle {
+        opacity: 0;
+    }
+    .movie-card:hover .skip-toggle,
+    .movie-card .skip-toggle:focus-visible {
+        opacity: 1;
+    }
+}
+
+.movie-card.skipped img {
+    filter: grayscale(0.9) brightness(0.55);
+}
+
+.movie-card.skipped .card-content h3 {
+    color: var(--color-text-secondary);
+}
+
+.seen-ribbon.skipped-ribbon {
+    background: var(--color-skipped);
 }
 
 .seen-toggle {

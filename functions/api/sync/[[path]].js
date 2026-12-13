@@ -6,6 +6,7 @@
 //                             fusionnée avec celle du serveur           → { items, updatedAt }
 //
 // `items` : { "<id du film>": [vu (true/false), horodatage en ms] }.
+// Les films « passés » utilisent la clé « s<id du film> », sur le même principe.
 // Fusion : pour chaque film, la modification la plus récente l'emporte.
 
 const ALPHABET = 'ABCDEFGHJKMNPQRSTVWXYZ23456789'; // sans 0/O, 1/I/L, U : faciles à confondre
@@ -33,7 +34,7 @@ async function ensureTable(db) {
   ).run();
 }
 
-// Ne garde que des entrées valides : identifiant numérique → [booléen, horodatage].
+// Ne garde que des entrées valides : identifiant (« 123 » ou « s123 ») → [booléen, horodatage].
 function cleanItems(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const entries = Object.entries(raw);
@@ -41,7 +42,7 @@ function cleanItems(raw) {
   const items = {};
   const now = Date.now();
   for (const [id, value] of entries) {
-    if (!/^\d{1,6}$/.test(id) || !Array.isArray(value)) continue;
+    if (!/^s?\d{1,6}$/.test(id) || !Array.isArray(value)) continue;
     const [seen, time] = value;
     if (typeof seen !== 'boolean' || !Number.isFinite(time) || time < 0) continue;
     items[id] = [seen, Math.min(time, now + 60_000)]; // pas d'horodatage dans le futur

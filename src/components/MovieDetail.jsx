@@ -20,7 +20,7 @@ const formatRuntime = (minutes) => {
     return h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`;
 };
 
-const MovieDetail = ({ movie, isSeen, onToggleSeen, onShowSaga, onClose }) => {
+const MovieDetail = ({ movie, isSeen, isSkipped, onToggleSeen, onToggleSkipped, onShowSaga, onClose }) => {
     const [details, setDetails] = useState(undefined);
 
     useEffect(() => {
@@ -93,8 +93,17 @@ const MovieDetail = ({ movie, isSeen, onToggleSeen, onShowSaga, onClose }) => {
                         ) : (
                             <label className="detail-seen">
                                 <SeenButton movie={movie} isSeen={isSeen} onToggleSeen={onToggleSeen} />
-                                <span>{isSeen ? 'Vu' : 'Pas encore vu'}</span>
+                                <span>{isSeen ? 'Vu' : isSkipped ? 'Passé' : 'Pas encore vu'}</span>
                             </label>
+                        )}
+                        {!movie.upcoming && !isSeen && (
+                            <button
+                                className="header-btn detail-skip"
+                                onClick={() => onToggleSkipped(movie.id)}
+                                aria-pressed={isSkipped}
+                            >
+                                {isSkipped ? '↩ Remettre à voir' : '⏭ Passer'}
+                            </button>
                         )}
                         {details?.trailer && (
                             <a

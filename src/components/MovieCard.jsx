@@ -18,6 +18,23 @@ export const SeenButton = ({ movie, isSeen, onToggleSeen }) => (
     </button>
 );
 
+export const SkipButton = ({ movie, isSkipped, onToggleSkipped }) => (
+    <button
+        className="skip-toggle"
+        onClick={(e) => { e.stopPropagation(); onToggleSkipped(movie.id); }}
+        onKeyDown={(e) => e.stopPropagation()}
+        aria-label={isSkipped ? `Remettre « ${movie.title} » dans les films à voir` : `Passer « ${movie.title} »`}
+        aria-pressed={isSkipped}
+        title={isSkipped ? 'Remettre dans « À voir »' : 'Passer (pas pour le moment)'}
+    >
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            {isSkipped
+                ? <path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z" />
+                : <path d="M4 6v12l8-6zM12 6v12l8-6z" />}
+        </svg>
+    </button>
+);
+
 export const MovieMeta = ({ movie }) => {
     const number = classiqueNumber(movie.id);
     return (
@@ -28,9 +45,9 @@ export const MovieMeta = ({ movie }) => {
     );
 };
 
-const MovieCard = ({ movie, isSeen, position, onToggleSeen, onOpen }) => {
+const MovieCard = ({ movie, isSeen, isSkipped, position, onToggleSeen, onToggleSkipped, onOpen }) => {
     return (
-        <div className={`movie-card ${isSeen ? 'seen' : ''} ${movie.upcoming ? 'upcoming' : ''}`} {...openProps(movie, onOpen)}>
+        <div className={`movie-card ${isSeen ? 'seen' : ''} ${isSkipped ? 'skipped' : ''} ${movie.upcoming ? 'upcoming' : ''}`} {...openProps(movie, onOpen)}>
             <div className="card-image-container">
                 {movie.poster ? (
                     <img src={movie.poster} alt={movie.title} loading="lazy" />
@@ -49,9 +66,13 @@ const MovieCard = ({ movie, isSeen, position, onToggleSeen, onOpen }) => {
                 {movie.upcoming ? (
                     <div className="upcoming-badge">{releaseCountdown(movie)}</div>
                 ) : (
-                    <SeenButton movie={movie} isSeen={isSeen} onToggleSeen={onToggleSeen} />
+                    <div className="card-actions">
+                        <SeenButton movie={movie} isSeen={isSeen} onToggleSeen={onToggleSeen} />
+                        {!isSeen && <SkipButton movie={movie} isSkipped={isSkipped} onToggleSkipped={onToggleSkipped} />}
+                    </div>
                 )}
                 {isSeen && !movie.upcoming && <div className="seen-ribbon">Vu</div>}
+                {isSkipped && !movie.upcoming && <div className="seen-ribbon skipped-ribbon">Passé</div>}
             </div>
 
             <div className="card-content">

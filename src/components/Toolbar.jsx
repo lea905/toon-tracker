@@ -6,6 +6,7 @@ import './Toolbar.css';
 const STATUSES = [
     { value: 'unseen', label: 'À voir' },
     { value: 'seen', label: 'Vus' },
+    { value: 'skipped', label: 'Passés' },
     { value: 'upcoming', label: 'Bientôt' },
     { value: 'all', label: 'Tous' },
 ];

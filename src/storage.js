@@ -36,7 +36,7 @@ export function downloadProgress(seen) {
   URL.revokeObjectURL(url);
 }
 
-// Renvoie les films vus, nettoyés, ou lève une erreur si le fichier n'est pas valide.
+// Renvoie les films vus (et passés), nettoyés, ou lève une erreur si le fichier n'est pas valide.
 // Les anciennes sauvegardes (avec des notes) restent acceptées : les notes sont ignorées.
 export function parseProgress(text, validIds) {
   let data;
@@ -51,7 +51,8 @@ export function parseProgress(text, validIds) {
 
   const seen = {};
   for (const [id, value] of Object.entries(data.seen)) {
-    if (validIds.has(id) && value === true) seen[id] = true;
+    const movieId = id.startsWith('s') ? id.slice(1) : id; // « s<id> » : film passé
+    if (validIds.has(movieId) && value === true) seen[id] = true;
   }
   return seen;
 }

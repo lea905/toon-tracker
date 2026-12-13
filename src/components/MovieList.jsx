@@ -1,5 +1,5 @@
 import React, { memo, useEffect, useRef, useState } from 'react';
-import MovieCard, { SeenButton, MovieMeta } from './MovieCard';
+import MovieCard, { SeenButton, SkipButton, MovieMeta } from './MovieCard';
 import { openProps } from '../openProps';
 import { CATEGORY_BADGES, releaseCountdown } from '../categories';
 import './MovieList.css';
@@ -9,8 +9,8 @@ const BATCH = 60;
 
 // Ligne de l'affichage compact.
 // memo : quand on coche un film, seule sa ligne est redessinée, pas les 700 autres.
-const MovieRow = memo(({ movie, isSeen, position, onToggleSeen, onOpen }) => (
-    <li className={`movie-row ${isSeen ? 'seen' : ''} ${movie.upcoming ? 'upcoming' : ''}`} {...openProps(movie, onOpen)}>
+const MovieRow = memo(({ movie, isSeen, isSkipped, position, onToggleSeen, onToggleSkipped, onOpen }) => (
+    <li className={`movie-row ${isSeen ? 'seen' : ''} ${isSkipped ? 'skipped' : ''} ${movie.upcoming ? 'upcoming' : ''}`} {...openProps(movie, onOpen)}>
         {position && <span className="row-position">#{position}</span>}
         {movie.poster ? (
             <img className="row-thumb" src={movie.poster} alt="" loading="lazy" />
@@ -28,7 +28,10 @@ const MovieRow = memo(({ movie, isSeen, position, onToggleSeen, onOpen }) => (
             {movie.upcoming ? (
                 <span className="row-countdown">{releaseCountdown(movie)}</span>
             ) : (
-                <SeenButton movie={movie} isSeen={isSeen} onToggleSeen={onToggleSeen} />
+                <>
+                    {!isSeen && <SkipButton movie={movie} isSkipped={isSkipped} onToggleSkipped={onToggleSkipped} />}
+                    <SeenButton movie={movie} isSeen={isSeen} onToggleSeen={onToggleSeen} />
+                </>
             )}
         </div>
     </li>
@@ -36,7 +39,7 @@ const MovieRow = memo(({ movie, isSeen, position, onToggleSeen, onOpen }) => (
 
 // `resetKey` change quand les filtres changent : on repart alors des premiers films.
 // (Cocher un film ne change pas resetKey : la liste ne remonte pas d'un coup.)
-const MovieList = ({ movies, seenState, positions, view, onToggleSeen, onOpen, resetKey }) => {
+const MovieList = ({ movies, seenState, positions, view, onToggleSeen, onToggleSkipped, onOpen, resetKey }) => {
     const [visible, setVisible] = useState({ key: resetKey, count: BATCH });
     const sentinel = useRef(null);
 
@@ -73,8 +76,10 @@ const MovieList = ({ movies, seenState, positions, view, onToggleSeen, onOpen, r
             key={movie.id}
             movie={movie}
             isSeen={!!seenState[movie.id]}
+            isSkipped={!!seenState[`s${movie.id}`]}
             position={positions?.get(movie.id)}
             onToggleSeen={onToggleSeen}
+            onToggleSkipped={onToggleSkipped}
             onOpen={onOpen}
         />
     ));
